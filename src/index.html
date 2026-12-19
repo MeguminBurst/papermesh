@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"
+    />
+    <title>PaperMesh · 共创画板</title>
+    <!--css-->
+  </head>
+  <body>
+    <header>
+      <strong><i></i> PaperMesh</strong><span class="title">灵感工作台</span>
+      <div class="push"></div>
+      <small id="status" role="status">载入中</small><button id="sync">暂停同步</button
+      ><button id="backup">快照与导出</button><button id="trash">回收站</button>
+    </header>
+    <main id="viewport" aria-label="画布，拖动空白处平移，滚轮缩放">
+      <div id="world">
+        <svg id="links" aria-hidden="true"></svg>
+        <div id="notes"></div>
+      </div>
+    </main>
+    <div id="tools">
+      <button id="add">＋ 新建便签</button><button id="undo" title="撤销 Ctrl+Z">↶　撤销</button
+      ><span></span><input type="search" id="query" placeholder="搜索文字或标签" aria-label="搜索便签" />
+    </div>
+    <div class="zoom">
+      <button id="layout">列表</button>
+      <button id="less" aria-label="缩小">−</button><button id="fit" title="适应全部便签">100%</button
+      ><button id="more" aria-label="放大">＋</button><button id="home">全览</button>
+    </div>
+    <div id="tips">拖动画布与便签　 /　 点击编辑　 /　 双击空白新建　 /　 N 新建</div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="edit">
+      <div class="line">
+        <h2>编辑便签</h2>
+        <div class="push"></div>
+        <button class="close" aria-label="关闭">✕</button>
+      </div>
+      <textarea id="text" maxlength="2000" placeholder="第一行作为标题" aria-label="便签内容"></textarea>
+      <div id="colors"></div>
+      <label>标签<input id="tag" maxlength="24" placeholder="例如，待办" /></label
+      ><label>连线来自<select id="parent"></select></label>
+      <p id="warning"></p>
+      <div class="line">
+        <button id="remove">移入回收站</button>
+        <div class="push"></div>
+        <button id="save" class="primary">保存便签</button>
+      </div>
+    </dialog>
+    <dialog id="files">
+      <h2>快照与导出</h2>
+      <p>
+        快照包含便签、连线和回收站。导入会按字段版本合并，无法整体撤销。建议先导出一份备份，只合并可信快照。
+      </p>
+      <button id="out">导出 JSON 快照</button><button id="load">导入并合并</button
+      ><input type="file" accept=".json" id="file" hidden />
+      <p>分享文本时可以仅导出当前可见的便签，不带历史版本。</p>
+      <button id="md">下载 Markdown</button>
+      <p>
+        在同一浏览器里打开两份画板即可试用同步。暂停期间的本地改动仅保存在内存，恢复后自动合并。跨设备请交换
+        JSON。
+      </p>
+      <button class="primary close">完成</button>
+    </dialog>
+    <dialog id="bin">
+      <h2>回收站</h2>
+      <p>恢复操作会同步到其他已连接页面。</p>
+      <div id="dead"></div>
+      <button class="close">关闭</button>
+    </dialog>
+    <!--app-->
+  </body>
+</html>

@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'"
+    />
+    <title>PaperMesh · 共创画板</title>
+    <style>* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font:
+    14px/1.55 'Segoe UI',
+    'Microsoft YaHei',
+    sans-serif;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button {
+  background: none;
+  border: 0;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible {
+  outline: 3px solid #5780f6;
+  outline-offset: 2px;
+}
+small,
+code,
+pre {
+  font-family: Consolas, monospace;
+}
+small {
+  letter-spacing: 1.2px;
+  font-weight: 600;
+}
+.push {
+  flex: 1;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+button {
+  transition:
+    background 0.16s,
+    color 0.15s;
+}
+body {
+  color: #2b2d2a;
+  background: #f8f7f2;
+  overflow: hidden;
+  --top: 68px;
+}
+header,
+#tools,
+.zoom,
+.line,
+#colors,
+header strong,
+.title {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+header {
+  height: var(--top);
+  border-bottom: 1px solid #deddd8;
+  background: #fffefa;
+  padding: 0 3%;
+}
+header strong {
+  font: 800 23px Arial;
+  letter-spacing: -1px;
+}
+i {
+  display: block;
+  width: 23px;
+  height: 25px;
+  border: 2px solid;
+  border-radius: 4px;
+  background: #ffe38c;
+  transform: rotate(9deg);
+  box-shadow:
+    -5px 2px 0 -1px #ad9be8,
+    -5px 2px 0 1px #333;
+  margin: 0 4px;
+}
+.title {
+  margin-left: 12px;
+  color: #706c63;
+  font-weight: 500;
+  border-left: 1px solid #ddd8cc;
+  padding-left: 18px;
+}
+button,
+input,
+select,
+textarea {
+  border: 1px solid #dfddd4;
+  border-radius: 10px;
+  padding: 9px 14px;
+  background: white;
+}
+button:not(.note):not(#colors button):hover {
+  background: #f3f1ea;
+}
+header small {
+  letter-spacing: 0;
+  color: #3e7560;
+  margin-right: 9px;
+}
+#viewport {
+  position: absolute;
+  inset: var(--top) 0 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  user-select: none;
+  background: radial-gradient(#d0cfc7 1.2px, transparent 1.35px);
+}
+#viewport:active {
+  cursor: grabbing;
+}
+#world {
+  position: absolute;
+  width: 0;
+  height: 0;
+  transform-origin: 0 0;
+}
+#links {
+  pointer-events: none;
+  overflow: visible;
+  width: 1px;
+  height: 1px;
+  position: absolute;
+  fill: none;
+  stroke: #818179;
+  stroke-width: 1.9;
+  stroke-dasharray: 6 4;
+  stroke-linecap: round;
+}
+.lemon {
+  background: #ffe78a;
+}
+.mint {
+  background: #b8ebcf;
+}
+.rose {
+  background: #ffc4b9;
+}
+.sky {
+  background: #badefa;
+}
+.lilac {
+  background: #d6c6ff;
+}
+.paper {
+  background: #fffefa;
+}
+.note {
+  position: absolute;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  font-size: 14px;
+  cursor: grab;
+  transform: rotate(var(--angle));
+  border: 1px solid #29261812;
+  border-radius: 6px 6px 23px 6px;
+  width: 224px;
+  height: 188px;
+  padding: 17px 18px;
+  text-align: left;
+  box-shadow:
+    0 2px 2px #1c211216,
+    0 7px 14px #402a1211;
+  transition:
+    box-shadow 0.18s,
+    transform 0.18s;
+}
+.note:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 24px;
+  height: 24px;
+  background: linear-gradient(135deg, #45340f14, #ffffff36);
+  border-radius: 5px 0 23px 0;
+}
+.note span {
+  background: #ffffff70;
+  padding: 2px 8px;
+  border-radius: 5px;
+  max-width: 100%;
+  color: #3d3c38;
+  font-size: 11px;
+  font-weight: 600;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  min-height: 21px;
+}
+.note b {
+  font-size: 18px;
+  line-height: 1.4;
+  margin: 11px 0 7px;
+  letter-spacing: -0.4px;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 26px;
+}
+.note em {
+  font-style: normal;
+  font-size: 14px;
+  line-height: 1.6;
+  overflow: hidden;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+}
+.note:is(:hover, :focus-visible, .moving) {
+  box-shadow: 0 12px 22px #3c281623;
+  z-index: 3;
+  transform: translateY(-4px) rotate(0);
+  background-image: linear-gradient(#ffffff20, #ffffff20);
+}
+.note.moving {
+  cursor: grabbing;
+}
+#tools,
+.zoom {
+  position: fixed;
+  background: white;
+  border: 1px solid #e1ded5;
+  box-shadow: 0 4px 16px #38352e10;
+  border-radius: 15px;
+  padding: 6px;
+  gap: 5px;
+}
+#tools {
+  top: calc(var(--top) + 21px);
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+#tools button,
+.zoom button,
+#tools input {
+  border: 0;
+}
+#tools span {
+  width: 1px;
+  height: 21px;
+  background: #ddd;
+}
+#add,
+.primary {
+  background: #282b29;
+  color: white;
+  font-weight: 600;
+}
+#add:hover,
+.primary:hover {
+  background: #464940;
+}
+#query {
+  width: 172px;
+  background: #faf9f6;
+}
+.zoom {
+  bottom: 22px;
+  right: 26px;
+}
+.zoom button {
+  padding: 7px 10px;
+}
+#fit {
+  min-width: 64px;
+}
+#tips,
+#toast {
+  position: fixed;
+  bottom: 30px;
+  left: 27px;
+  font-size: 13px;
+  color: #716f67;
+  background: #f8f7f2e6;
+  padding: 5px 10px;
+  border-radius: 6px;
+  pointer-events: none;
+}
+#toast {
+  bottom: 85px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-radius: 12px;
+  padding: 12px 20px;
+  background: #2e302d;
+  color: white;
+}
+dialog {
+  border: 0;
+  border-radius: 18px;
+  padding: 24px;
+  color: inherit;
+  width: min(425px, 94vw);
+  box-shadow: 0 24px 55px #26211428;
+}
+dialog::backdrop {
+  background: #24201a47;
+}
+dialog p {
+  margin: 15px 0;
+  color: #69665e;
+}
+dialog h2 {
+  font-size: 21px;
+}
+dialog button {
+  margin: 4px;
+}
+textarea {
+  width: 100%;
+  resize: vertical;
+  height: 165px;
+  margin: 12px 0;
+  font-size: 16px;
+  line-height: 1.7;
+}
+#colors button {
+  width: 31px;
+  height: 31px;
+  border-radius: 50%;
+  margin: 3px;
+  padding: 0;
+}
+#colors [aria-pressed='true'] {
+  outline: 2px solid #272725;
+  outline-offset: 2px;
+}
+label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 15px 0;
+}
+label input,
+label select {
+  width: 73%;
+}
+#remove,
+#warning {
+  color: #ad3a33;
+}
+#dead button {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (max-width: 830px) {
+  .title,
+  #tips {
+    display: none;
+  }
+  header {
+    gap: 5px;
+  }
+  header strong {
+    font-size: 18px;
+  }
+  header button {
+    font-size: 12px;
+    padding: 8px;
+  }
+  #tools {
+    width: max-content;
+    max-width: 96%;
+    top: calc(var(--top) + 10px);
+  }
+  #tools button,
+  #tools input {
+    font-size: 13px;
+    padding: 9px;
+  }
+  #query {
+    width: 130px;
+    min-width: 0;
+  }
+  .zoom {
+    bottom: 12px;
+    right: 12px;
+  }
+}
+
+.reading #viewport {
+  overflow-y: auto;
+  touch-action: pan-y;
+  cursor: auto;
+  padding: 95px 20px 90px;
+}
+.reading #world {
+  position: static;
+  transform: none !important;
+  width: auto;
+  height: auto;
+}
+.reading #notes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 282px), 1fr));
+  gap: 16px;
+  max-width: 1160px;
+  margin: auto;
+}
+.reading .note {
+  width: 100%;
+  position: static;
+  transform: none;
+  cursor: pointer;
+  height: auto;
+  min-height: 145px;
+}
+.reading .note em {
+  display: block;
+}
+.reading #links,
+.reading #tips,
+.reading .zoom button:not(#layout) {
+  display: none;
+}
+@media (max-width: 615px) {
+  body {
+    --top: 95px;
+  }
+  header {
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+  }
+  header button {
+    flex: 1;
+    white-space: nowrap;
+  }
+  header small {
+    width: 50%;
+    text-align: right;
+  }
+  #toast {
+    width: 90%;
+    text-align: center;
+  }
+}
+</style>
+  </head>
+  <body>
+    <header>
+      <strong><i></i> PaperMesh</strong><span class="title">灵感工作台</span>
+      <div class="push"></div>
+      <small id="status" role="status">载入中</small><button id="sync">暂停同步</button
+      ><button id="backup">快照与导出</button><button id="trash">回收站</button>
+    </header>
+    <main id="viewport" aria-label="画布，拖动空白处平移，滚轮缩放">
+      <div id="world">
+        <svg id="links" aria-hidden="true"></svg>
+        <div id="notes"></div>
+      </div>
+    </main>
+    <div id="tools">
+      <button id="add">＋ 新建便签</button><button id="undo" title="撤销 Ctrl+Z">↶　撤销</button
+      ><span></span><input type="search" id="query" placeholder="搜索文字或标签" aria-label="搜索便签" />
+    </div>
+    <div class="zoom">
+      <button id="layout">列表</button>
+      <button id="less" aria-label="缩小">−</button><button id="fit" title="适应全部便签">100%</button
+      ><button id="more" aria-label="放大">＋</button><button id="home">全览</button>
+    </div>
+    <div id="tips">拖动画布与便签　 /　 点击编辑　 /　 双击空白新建　 /　 N 新建</div>
+    <div id="toast" role="status" hidden></div>
+    <dialog id="edit">
+      <div class="line">
+        <h2>编辑便签</h2>
+        <div class="push"></div>
+        <button class="close" aria-label="关闭">✕</button>
+      </div>
+      <textarea id="text" maxlength="2000" placeholder="第一行作为标题" aria-label="便签内容"></textarea>
+      <div id="colors"></div>
+      <label>标签<input id="tag" maxlength="24" placeholder="例如，待办" /></label
+      ><label>连线来自<select id="parent"></select></label>
+      <p id="warning"></p>
+      <div class="line">
+        <button id="remove">移入回收站</button>
+        <div class="push"></div>
+        <button id="save" class="primary">保存便签</button>
+      </div>
+    </dialog>
+    <dialog id="files">
+      <h2>快照与导出</h2>
+      <p>
+        快照包含便签、连线和回收站。导入会按字段版本合并，无法整体撤销。建议先导出一份备份，只合并可信快照。
+      </p>
+      <button id="out">导出 JSON 快照</button><button id="load">导入并合并</button
+      ><input type="file" accept=".json" id="file" hidden />
+      <p>分享文本时可以仅导出当前可见的便签，不带历史版本。</p>
+      <button id="md">下载 Markdown</button>
+      <p>
+        在同一浏览器里打开两份画板即可试用同步。暂停期间的本地改动仅保存在内存，恢复后自动合并。跨设备请交换
+        JSON。
+      </p>
+      <button class="primary close">完成</button>
+    </dialog>
+    <dialog id="bin">
+      <h2>回收站</h2>
+      <p>恢复操作会同步到其他已连接页面。</p>
+      <div id="dead"></div>
+      <button class="close">关闭</button>
+    </dialog>
+    <script>"use strict";(()=>{var $=["lemon","mint","rose","sky","lilac","paper"],T=["text","pos","color","tag","deleted","parent"],N=(t,e)=>t.clock-e.clock||(t.actor===e.actor?0:t.actor>e.actor?1:-1)||(JSON.stringify(t.value)===JSON.stringify(e.value)?0:JSON.stringify(t.value)>JSON.stringify(e.value)?1:-1),j=t=>typeof t=="string"&&/^[a-zA-Z0-9_-]{1,80}$/.test(t)&&!Object.hasOwn(Object.prototype,t);function E(t){let e=t;if(!e||typeof e!="object"||Array.isArray(e)||Object.keys(e).length>1500)throw Error("画板格式错误或超过 1500 张便签");let n={};for(let[o,i]of Object.entries(e)){if(!j(o)||!i)throw Error("便签标识无效");n[o]=Object.fromEntries(T.map(a=>{let{value:s,clock:l,actor:d}=i[a]??{};if(!j(d)||!Number.isSafeInteger(l)||l<0||l>=1e12)throw Error("版本号无效");if(!(a==="pos"?Array.isArray(s)&&s.length===2&&s.every(G=>Number.isFinite(G)&&Math.abs(G)<=1e6):a==="deleted"?typeof s=="boolean":a==="color"?$.includes(s):a==="parent"?s===""||j(s):typeof s=="string"&&s.length<=(a==="tag"?24:2e3)))throw Error("无效字段 "+a);return[a,{value:s,actor:d,clock:l}]}))}return n}function A(t,e){let n={...t};for(let[o,i]of Object.entries(e)){let a=t[o];n[o]=a?Object.fromEntries(T.map(s=>[s,N(a[s],i[s])>=0?a[s]:i[s]])):i}if(Object.keys(n).length>1500)throw Error("超过 1500 张便签上限");return n}function U(t){return Object.fromEntries(T.map(e=>[e,t[e].value]))}function Q(t){return JSON.stringify({format:"papermesh/1",notes:t})}function tt(t){let e=JSON.parse(t);if(e?.format!=="papermesh/1")throw Error("请使用 PaperMesh 快照");return E(e.notes)}var H=class{actor;state={};clock=0;history=[];constructor(e,n={}){if(!j(e))throw Error("节点标识无效");this.actor=e,this.merge(n)}merge(e){this.state=A(this.state,e);for(let n of Object.values(e))for(let o of T)this.clock=Math.max(this.clock,n[o].clock)}edit(e,n,o=!0){if(!j(e))throw Error("便签标识无效");let i=this.state[e],a=T.filter(d=>Object.hasOwn(n,d)&&(!i||JSON.stringify(n[d])!==JSON.stringify(i[d].value)));if(!a.length)return!1;let s=++this.clock,l=E({[e]:{...i,...Object.fromEntries(a.map(d=>[d,{value:n[d],clock:s,actor:this.actor}]))}})[e];return this.state=A(this.state,{[e]:l}),o&&(this.history.push({id:e,prior:i,after:l,changed:a}),this.history.length>100&&this.history.shift()),!0}undo(){let e=this.history.pop();if(!e)return"empty";let{id:n,prior:o,after:i,changed:a}=e,s=this.state[n];if(a.some(l=>N(s[l],i[l])!==0)||N(s.deleted,i.deleted)!==0)return"conflict";if(this.edit(n,o?Object.fromEntries(a.map(l=>[l,o[l].value])):{deleted:!0},!1),o){for(let l of this.history)if(l.id===n)for(let d of a)N(l.after[d],o[d])===0&&(l.after={...l.after,[d]:this.state[n][d]})}return"ok"}},g=(t,e,n="lemon",o="",i="")=>({text:t,pos:e,color:n,tag:o,parent:i,deleted:!1});function et(){let t=new H("atelier");return[g(`城市声音地图
+把日常里忽略的声音，做成一张可以听的散步地图。`,[18,98],"lemon","项目想法"),g(`01　沿河散步
+清晨录下水声、渡船和桥上第一班车。`,[312,6],"mint","田野录音","a"),g(`02　收集故事
+邀请三位老店主，聊聊他们记得的街道。`,[312,252],"rose","人物采访","a"),g(`声音明信片
+每段音频配一张手绘地标，打印一套带走。`,[620,54],"lilac","视觉设计","b"),g(`周末试听会
+把耳机带到旧书店，观察大家怎样挑选路线。`,[620,310],"sky","线下测试","c"),g(`交付清单
+□  声音素材授权
+□  移动端播放页
+□  线下展签打样`,[910,161],"paper","发布准备","d")].forEach((n,o)=>t.edit("abcdef"[o],n,!1)),t.state}var r=t=>document.getElementById(t);function W(t,e,n="text/plain"){let o=document.createElement("a");o.href=URL.createObjectURL(new Blob([e],{type:n})),o.download=t,o.click(),setTimeout(()=>URL.revokeObjectURL(o.href),2e3)}var C=t=>String(t).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");function mt(){return new Promise((t,e)=>{let n=indexedDB.open("papermesh-project-v1",1);n.onupgradeneeded=()=>n.result.createObjectStore("boards"),n.onsuccess=()=>t(n.result),n.onerror=()=>e(n.error),n.onblocked=()=>e(Error("数据库占用"))})}async function nt(t){let e=await mt();try{return await new Promise((n,o)=>{let i=e.transaction("boards","readwrite"),a=i.objectStore("boards"),s=a.get("main"),l;i.oncomplete=()=>n(l),i.onabort=()=>o(i.error??Error("保存失败")),s.onsuccess=()=>{try{l=A(E(s.result??{}),t),a.put(l,"main")}catch(d){i.abort(),o(d)}}})}finally{e.close()}}var it=()=>crypto.randomUUID(),u=new H(it(),et()),c=r("viewport"),ht=r("world"),k=r("query"),J=r("edit"),at=r("bin"),D=r("text"),st=r("tag"),P=r("parent"),K=r("file"),f=1,y=0,x=0,b=!1,Y=!1,ot=0,rt=0,X=0,S,p,F="",v,I="lemon",lt=[0,0];function w(t){r("toast").hidden=!1,r("toast").textContent=t,clearTimeout(rt),rt=window.setTimeout(()=>r("toast").hidden=!0,3500)}var q=()=>Object.entries(u.state).filter(([,t])=>!t.deleted.value),R=()=>q().filter(([,t])=>(t.text.value+" "+t.tag.value).toLowerCase().includes(k.value.trim().toLowerCase()));function z(){ht.style.transform=`translate(${y}px,${x}px) scale(${f})`,c.style.backgroundPosition=y+"px "+x+"px",c.style.backgroundSize=24*f+"px "+24*f+"px",r("fit").textContent=Math.round(f*100)+"%"}function h(){let t=R().map(([,l])=>l.pos.value),e=t.map(l=>l[0]),n=t.map(l=>l[1]);if(!e.length){f=1,y=c.clientWidth/2,x=c.clientHeight/2,z();return}let o=Math.min(...e),i=Math.min(...n),a=Math.max(...e)-o+224,s=Math.max(...n)-i+188;f=Math.max(.08,Math.min(1.35,(c.clientWidth-66)/a,(c.clientHeight-170)/s)),y=(c.clientWidth-a*f)/2-o*f,x=(c.clientHeight-s*f)/2-i*f+13,z()}var V=(t=c.clientWidth/2,e=c.clientHeight/2)=>[(t-y)/f,(e-x)/f];function Z(t,e=c.clientWidth/2,n=c.clientHeight/2){let[o,i]=V(e,n);f=Math.min(2.8,Math.max(.08,t)),y=e-o*f,x=n-i*f,z()}function gt(){let t=new Map(R()),e=[];for(let[,n]of t){let o=t.get(n.parent.value);if(!o||o===n)continue;let[i,a]=o.pos.value,[s,l]=n.pos.value,d=i+112,B=s+112;e.push(`<path d="M${d} ${a+94} C${(d+B)/2} ${a+94} ${(d+B)/2} ${l+94} ${B} ${l+94}"/>`)}r("links").innerHTML=e.join("")}function m(){if(p)return;let t=R();r("notes").innerHTML=t.map(([e,n])=>{let o=U(n),[i,...a]=o.text.split(`
+`),s=(e.charCodeAt(0)*7%5-2)*.85;return`<button class="note ${o.color}" data-key="${e}" style="left:${o.pos[0]}px;top:${o.pos[1]}px;--angle:${s}deg"><span>${C(o.tag||"灵感")}</span><b>${C(i||"未命名")}</b><em>${C(a.join(`
+`))}</em></button>`}).join(""),gt(),r("undo").toggleAttribute("disabled",!u.history.length),r("trash").textContent="回收站 "+(Object.keys(u.state).length-q().length),at.open&&dt(),t.length?r("tips").textContent="拖动画布与便签　 /　 点击编辑　 /　 双击空白新建　 /　 N 新建":r("tips").textContent=k.value?"没有匹配的便签":"按 N 创建第一张便签"}async function _(t=!1){if(Y=!0,b){r("status").textContent="已暂停 · 更改暂存";return}let e=++ot;X++,r("status").textContent="保存中…";try{let n=await nt(u.state);b||(u.merge(n),e===ot&&(Y=!1,r("status").textContent=S?"● 已保存 · 同步中":"● 已保存",m(),t&&h()),S?.postMessage(n))}catch{r("status").textContent="仅在内存",w("存储不可用，请导出快照保存"),S?.postMessage(u.state)}finally{X--}}function O(){m(),_()}try{S=new BroadcastChannel("papermesh-project-v1"),S.onmessage=t=>{if(!b)try{u.merge(E(t.data)),m()}catch{w("无法合并其他页面的快照")}}}catch{}window.addEventListener("beforeunload",t=>{(Y||X)&&(t.preventDefault(),t.returnValue=!0)});r("sync").onclick=()=>{b=!b,r("sync").textContent=b?"恢复并合并":"暂停同步",b?(r("status").textContent="同步已暂停",w("临时离线。恢复同步或导出快照后再关闭。")):_()};function ct(){r("colors").innerHTML=$.map((t,e)=>`<button class="${t}" aria-label="${["黄","绿","粉","蓝","紫","白"][e]}色" aria-pressed="${t===I}"></button>`).join(""),r("colors").querySelectorAll("button").forEach((t,e)=>t.onclick=()=>{I=$[e],ct()})}function M(t="",e=V()){F=t,v=u.state[t];let n=v?U(v):g("",[e[0]-112+Math.random()*35,e[1]-94+Math.random()*30],$[q().length%6]);I=n.color,lt=n.pos,st.value=n.tag,D.value=n.text,P.replaceChildren(new Option("不连线",""));for(let[o,i]of q())t!==o&&P.add(new Option(i.text.value.split(`
+`)[0].slice(0,26)||"未命名",o));P.value=n.parent,r("remove").hidden=!t,r("warning").textContent="",ct(),J.showModal(),D.focus()}r("save").onclick=()=>{if(!D.value.trim()){r("warning").textContent="请先写点内容。";return}let t={text:D.value,tag:st.value.trim(),color:I,parent:P.value||""};try{if(v){let e=u.state[F];if(e.deleted.value){r("warning").textContent="这张便签已被删除。请复制内容后关闭。";return}let n={};for(let o of["text","tag","color","parent"])if(t[o]!==v[o].value){if(e[o].value!==v[o].value&&e[o].value!==t[o]){r("warning").textContent="其他页面也编辑了同一字段。请复制草稿后重新打开查看。";return}Object.assign(n,{[o]:t[o]})}u.edit(F,n)}else u.edit(it(),{...t,deleted:!1,pos:lt});k.value="",J.close(),O()}catch(e){r("warning").textContent=String(e)}};r("remove").onclick=()=>{u.edit(F,{deleted:!0}),J.close(),O()};function dt(){let t=Object.entries(u.state).filter(([,e])=>e.deleted.value);r("dead").innerHTML=t.map(([e,n])=>`<button data-id="${e}">恢复　${C(n.text.value.slice(0,20))}</button>`).join("")||"<p>回收站为空</p>",r("dead").querySelectorAll("button").forEach(e=>e.onclick=()=>{u.edit(e.dataset.id,{deleted:!1}),k.value="",O(),h()})}r("trash").onclick=()=>{dt(),at.showModal()};r("add").onclick=()=>M();function ut(){let t=u.undo();t==="ok"?O():t==="conflict"&&(w("内容已被其他页面更改，本次撤销已跳过。"),m())}r("undo").onclick=ut;document.querySelectorAll(".close").forEach(t=>t.onclick=()=>t.closest("dialog").close());r("backup").onclick=()=>r("files").showModal();r("out").onclick=()=>W("papermesh.json",Q(u.state),"application/json");r("md").onclick=()=>W("papermesh.md",R().map(([,t])=>"## "+t.text.value.replaceAll("<","&lt;")+`
+
+`+t.tag.value.replaceAll("<","&lt;")).join(`
+
+`));r("load").onclick=()=>K.click();K.onchange=async()=>{let t=K.files?.[0];if(t){try{if(t.size>12e6)throw Error("文件过大");u.merge(tt(await t.text())),k.value="",O(),h(),w("合并完成")}catch(e){w("导入失败 · "+String(e))}K.value="",r("files").close()}};var L=()=>document.body.classList.contains("reading");function ft(){document.body.classList.toggle("reading"),r("layout").textContent=L()?"切换画布":"列表",L()||h()}r("layout").onclick=ft;innerWidth<600&&ft();c.onclick=t=>{if(!L())return;let e=t.target.closest(".note")?.dataset.key;e&&M(e)};c.onpointerdown=t=>{if(L()||t.button!==0||p)return;let e=t.target.closest(".note"),n=e?.dataset.key??"";p={target:n,px:t.clientX,py:t.clientY,origin:n?u.state[n].pos.value:[y,x],moved:!1,id:t.pointerId},c.setPointerCapture(t.pointerId)};function pt(t){let{target:e,origin:n,px:o,py:i}=p,a=e?f:1;return[n[0]+(t.clientX-o)/a,n[1]+(t.clientY-i)/a]}c.onpointermove=t=>{if(!p||t.pointerId!==p.id||!p.moved&&Math.hypot(t.clientX-p.px,t.clientY-p.py)<4)return;p.moved=!0;let[e,n]=pt(t);if(p.target){let o=document.querySelector('[data-key="'+p.target+'"]');o.classList.add("moving"),o.style.left=e+"px",o.style.top=n+"px"}else y=e,x=n,z()};c.onpointerup=t=>{if(!p||t.pointerId!==p.id)return;let e=pt(t),{moved:n,target:o}=p;if(p=void 0,!o){m();return}if(u.state[o].deleted.value){m();return}if(n)try{u.edit(o,{pos:e}),O()}catch{w("已到画布边缘"),m()}else m(),M(o)};c.onpointercancel=()=>{p=void 0,m()};c.ondblclick=t=>{L()||t.target.closest(".note")||M("",V(t.clientX,t.clientY-c.offsetTop))};c.onwheel=t=>{L()||(t.preventDefault(),Z(f*Math.exp(-t.deltaY*.001),t.clientX,t.clientY-c.offsetTop))};k.oninput=()=>{m(),h()};r("more").onclick=()=>Z(f*1.2);r("less").onclick=()=>Z(f/1.2);r("home").onclick=r("fit").onclick=h;document.onkeydown=t=>{if(J.open&&(t.ctrlKey||t.metaKey)&&t.key==="Enter"){r("save").click();return}if(!(document.querySelector("dialog[open]")||t.target===k))if((t.ctrlKey||t.metaKey)&&t.key==="z")t.preventDefault(),ut();else{if(t.ctrlKey||t.metaKey||t.altKey)return;t.key.toLowerCase()==="n"?(t.preventDefault(),M()):t.key==="0"?h():(t.key==="Enter"||t.key===" ")&&t.target.dataset.key&&(t.preventDefault(),M(t.target.dataset.key))}};window.addEventListener("resize",h);m();h();_(!0);})();
+</script>
+  </body>
+</html>
